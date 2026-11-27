@@ -14,7 +14,7 @@
 .dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background-color: var(--yellow); flex: none; }
 .dotOffline { background-color: var(--danger); }
 .card { border: 1px solid var(--line); border-radius: 0.8125rem; background-color: var(--white); padding: clamp(1.125rem, 4vw, 2.125rem); }
-.card h1 { margin: 0; color: var(--navy); font-size: clamp(1.5rem, 3.6vw, 3.25rem); line-height: 1.22; font-weight: 700; }
+.card h1 { margin: 0; color: var(--navy); font-size: clamp(1.25rem, min(3.6vw, 6.2vh), 3.25rem); line-height: 1.22; font-weight: 700; }
 .intro { max-width: 51.25rem; margin: 0 auto 1.6875rem; text-align: center; }
 .badge { display: inline-block; margin-bottom: 0.8125rem; padding: 0.375rem 0.6875rem; border-radius: 1.25rem; background-color: var(--pale); color: var(--blue); font-size: 0.625rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 .rule { width: 3rem; height: 0.25rem; margin: 1.0625rem auto 0; background-color: var(--yellow); border-radius: 0.1875rem; }
@@ -38,8 +38,8 @@
 .credit { color: var(--blue); font-weight: 700; text-decoration: none; }
 .credit:hover, .credit:focus-visible { text-decoration: underline; }
 .lead { max-width: 47.5rem; margin: 0 auto 1.375rem; color: var(--muted); font-size: 0.8125rem; line-height: 1.55; text-align: center; }
-.result { display: grid; grid-template-columns: minmax(11.875rem, 15.3125rem) 1fr; align-items: center; gap: 1.5625rem; max-width: 43.75rem; margin: 0 auto; }
-.ring { position: relative; width: min(100%, 14.375rem); aspect-ratio: 1; margin: 0 auto; }
+.result { display: grid; grid-template-columns: minmax(11.875rem, min(21rem, 40vh)) 1fr; align-items: center; gap: 1.5625rem; max-width: 56rem; margin: 0 auto; }
+.ring { position: relative; width: min(100%, 20rem, 36vh); aspect-ratio: 1; margin: 0 auto; }
 .ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ringTrack { fill: none; stroke: var(--pale); stroke-width: 17; }
 .ringValue { fill: none; stroke: var(--navy); stroke-width: 17; stroke-linecap: butt; }
@@ -54,13 +54,28 @@
 .total { margin-top: 0.8125rem; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .hint { max-width: 28.125rem; margin: 1.25rem auto 0; padding: 0.75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; text-align: center; }
 
+/* ---- scor + controale ---- */
+.cardPanel .lead { display: none; }
+.cardPanel h1 { font-size: clamp(1.25rem, min(2.4vw, 4.5vh), 2.25rem); }
+.cardPanel .intro { margin-bottom: 0.75rem; }
+.cardPanel .ring { width: min(100%, 11rem); }
+.cardPanel .counts { gap: 0.5rem; }
+.split { display: grid; gap: 1.25rem; min-width: 0; }
+.splitSide { min-width: 0; }
+@media (min-width: 600px) and (min-aspect-ratio: 11/10) {
+  .splitWide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2.5rem; }
+  .splitWide .result { max-width: none; margin: 0; grid-template-columns: minmax(0, 15rem) 1fr; }
+  .splitWide .ring { width: min(100%, 15rem); }
+  .splitWide .controls { max-width: none; margin: 0; padding-top: 0; border-top: 0; }
+}
+
 /* ---- panou organizator ---- */
-.controls { max-width: 43.75rem; margin: 1.625rem auto 0; padding-top: 1.375rem; border-top: 1px solid var(--line); display: grid; gap: 1.125rem; }
+.controls { max-width: 43.75rem; margin: 1rem auto 0; padding-top: 0.875rem; border-top: 1px solid var(--line); display: grid; gap: 0.75rem; }
 .controlsTitle { margin: 0; color: var(--navy); font-size: 0.8125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-align: center; }
-.controlGroup { display: grid; gap: 0.5rem; }
+.controlGroup { display: grid; gap: 0.375rem; }
 .controlLabel { color: var(--muted); font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .btnRow { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.btnRow .button { flex: 1 1 8.125rem; width: auto; }
+.btnRow .button { flex: 1 1 4.5rem; width: auto; }
 .btnGhost { background-color: var(--pale) !important; color: var(--navy) !important; }
 .btnDanger { background-color: var(--danger) !important; }
 .durationForm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -108,4 +123,21 @@
   .team { display: grid; grid-template-columns: 1fr 7rem; }
   .teamHead { grid-row: 1 / span 2; }
   .teamFoot { display: flex; align-items: center; padding: 0.5625rem; border-top: 0; border-left: 1px solid var(--line); }
+}
+
+/* Telefon pe orizontală / ecrane foarte joase: totul mai compact ca să încapă pe înălțime. */
+@media (max-height: 520px) {
+  .page { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .header { margin-bottom: 0.4rem; }
+  .logo { width: 2.75rem; height: 2.75rem; }
+  .status { min-height: 0; margin-bottom: 0.4rem; }
+  .card { padding: 0.75rem 1rem; }
+  .intro { margin-bottom: 0.6rem; }
+  .badge { margin-bottom: 0.4rem; }
+  .rule { margin-top: 0.5rem; }
+  .names { min-height: 0; margin-top: 0.4rem; gap: 0.25rem; }
+  .teamHead { padding: 0.6rem 0.8rem 0.5rem; }
+  .teamFoot { padding: 0.5rem 0.8rem 0.6rem; }
+  .note { margin-top: 0.5rem; min-height: 0; }
+  .footer { padding-top: 0.4rem; }
 }

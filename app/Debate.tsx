@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { AdminAction, Phase, Role, Snapshot, Team } from "@/lib/debate";
 import { HOLD_SECONDS, MOTION, PARTICIPANTS } from "./config";
 import s from "./debate.module.css";
@@ -10,6 +10,7 @@ const POLL_MS = 1500;
 const POLL_HIDDEN_MS = 6000;
 const KEY_STORAGE = "asachi-debate-key";
 const RING_LENGTH = 2 * Math.PI * 75;
+const MIN_FONT_PX = 8; // sub această mărime lăsăm scroll în loc să facem textul ilizibil
 
 type Sync = { snap: Snapshot; offset: number };
 
@@ -63,6 +64,7 @@ export default function Debate() {
   const [holdOpen, setHoldOpen] = useState(false);
   const [holdProgress, setHoldProgress] = useState(0);
 
+  const mainRef = useRef<HTMLElement>(null);
   const keyRef = useRef<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -144,6 +146,37 @@ export default function Debate() {
 
   const role = snap?.role ?? null;
   const view = panelOpen && role ? "panel" : phase === "finished" ? "final" : "vote";
+
+  // Încadrează tot conținutul pe înălțimea ecranului: pornește de la scara naturală (din CSS)
+  // și o micșorează doar cât e nevoie ca să nu apară scroll.
+  const fit = useCallback(() => {
+    const root = document.documentElement;
+    const main = mainRef.current;
+    if (!main) return;
+    root.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(root).fontSize);
+    for (let i = 0; i < 5; i++) {
+      const height = main.scrollHeight;
+      if (height <= window.innerHeight || size <= MIN_FONT_PX) break;
+      size = Math.max(MIN_FONT_PX, size * (window.innerHeight / height) * 0.985);
+      root.style.fontSize = `${size}px`;
+    }
+  }, []);
+
+  const fitKey = `${view}|${snap ? 1 : 0}|${phase}|${role}|${problem ? 1 : 0}|${snap?.voted ?? ""}`;
+  useLayoutEffect(() => {
+    fit();
+  }, [fit, fitKey]);
+
+  useEffect(() => {
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("orientationchange", fit);
+      document.documentElement.style.fontSize = "";
+    };
+  }, [fit]);
 
   // Când cronometrul local ajunge la zero, cere imediat rezultatul final de la server.
   const needsFinal = phase === "finished" && !snap?.votes;
@@ -284,7 +317,7 @@ export default function Debate() {
   const holdRemaining = Math.max(0, Math.ceil(HOLD_SECONDS * (1 - holdProgress / 100)));
 
   return (
-    <main className={s.page}>
+    <main ref={mainRef} className={s.page}>
       <header className={s.header}>
         <div className={s.brand}>
           <Image
@@ -527,24 +560,27 @@ function ResultCard({
   title,
   lead,
   votes,
+  wide,
   children,
 }: {
   badge: string;
   title: string;
   lead: string;
   votes: { pro: number; contra: number } | null;
+  wide?: boolean; // pe ecrane late: scorul în stânga, controalele în dreapta
   children?: React.ReactNode;
 }) {
   const t = tally(votes);
   const share = t.total ? t.percentage / 100 : 0;
   return (
     <section>
-      <div className={s.card}>
+      <div className={`${s.card} ${wide ? s.cardPanel : ""}`}>
         <div className={`${s.intro} ${s.centerTitle}`} style={{ marginBottom: 12 }}>
           <div className={s.badge}>{badge}</div>
           <h1>{title}</h1>
         </div>
         <p className={s.lead}>{lead}</p>
+        <div className={`${s.split} ${wide ? s.splitWide : ""}`}>
         <div className={s.result}>
           <div className={s.ring}>
             <svg viewBox="0 0 200 200" role="img" aria-label="Cerc procentual">
@@ -574,7 +610,8 @@ function ResultCard({
             <div className={s.total}>Total voturi: {t.total}</div>
           </div>
         </div>
-        {children}
+        <div className={s.splitSide}>{children}</div>
+        </div>
       </div>
     </section>
   );
@@ -608,6 +645,7 @@ function Panel({
         title="Scor live"
         lead="Scorul se actualizează automat pentru toți cei care au acces. Elevii nu îl văd până la final."
         votes={snap.votes}
+        wide
       >
         {role === "admin" && (
           <div className={s.controls}>
