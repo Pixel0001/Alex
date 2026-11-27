@@ -1,4 +1,4 @@
-import { json, readVoted, writeVoted } from "@/lib/http";
+import { dbFailure, json, readVoted, writeVoted } from "@/lib/http";
 import { getStore } from "@/lib/store";
 
 export async function POST(request: Request) {
@@ -23,7 +23,6 @@ export async function POST(request: Request) {
     await writeVoted(round, team);
     return json({ ok: true });
   } catch (error) {
-    console.error("POST /api/vote", error);
-    return json({ error: "Nu am putut înregistra votul." }, 503);
+    return json({ error: `Nu am putut înregistra votul (${dbFailure(error)})` }, 503);
   }
 }

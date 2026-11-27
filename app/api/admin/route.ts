@@ -1,6 +1,6 @@
 import { roleForKey } from "@/lib/auth";
 import type { AdminAction } from "@/lib/debate";
-import { json } from "@/lib/http";
+import { dbFailure, json } from "@/lib/http";
 import { getStore } from "@/lib/store";
 
 const SIMPLE = ["start", "pause", "resume", "reset_timer", "new_round"];
@@ -28,7 +28,6 @@ export async function POST(request: Request) {
     if (!result.ok) return json({ error: result.error }, 409);
     return json({ ok: true });
   } catch (error) {
-    console.error("POST /api/admin", error);
-    return json({ error: "Baza de date nu răspunde." }, 503);
+    return json({ error: `Baza de date nu răspunde (${dbFailure(error)})` }, 503);
   }
 }
