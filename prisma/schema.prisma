@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// Un singur document (id = "debate") ține starea întregii dezbateri.
+model Debate {
+  id          String    @id @map("_id")
+  phase       String // ready | running | paused
+  durationMs  Int
+  remainingMs Int
+  endsAt      DateTime?
+  votesPro    Int
+  votesContra Int
+  round       Int
+  version     Int
+
+  @@map("debate")
+}
