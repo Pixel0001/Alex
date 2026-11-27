@@ -13,6 +13,27 @@ const RING_LENGTH = 2 * Math.PI * 75;
 
 type Sync = { snap: Snapshot; offset: number };
 
+// sessionStorage poate arunca erori (mod privat, stocare blocată) – nu trebuie să oprească pagina.
+const safeStorage = {
+  get(): string | null {
+    try {
+      return sessionStorage.getItem(KEY_STORAGE);
+    } catch {
+      return null;
+    }
+  },
+  set(value: string) {
+    try {
+      sessionStorage.setItem(KEY_STORAGE, value);
+    } catch {}
+  },
+  remove() {
+    try {
+      safeStorage.remove();
+    } catch {}
+  },
+};
+
 function formatTime(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(total / 60);
@@ -69,7 +90,7 @@ export default function Debate() {
       const offset = data.serverNow - (sent + received) / 2;
       if (keyRef.current && !data.role) {
         keyRef.current = null;
-        sessionStorage.removeItem(KEY_STORAGE);
+        safeStorage.remove();
       }
       setNow(received);
       setSync({ snap: data, offset });
@@ -81,7 +102,7 @@ export default function Debate() {
   }, []);
 
   useEffect(() => {
-    keyRef.current = sessionStorage.getItem(KEY_STORAGE);
+    keyRef.current = safeStorage.get();
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     const loop = async () => {
@@ -187,7 +208,7 @@ export default function Debate() {
         return;
       }
       keyRef.current = keyValue.trim();
-      sessionStorage.setItem(KEY_STORAGE, keyRef.current);
+      safeStorage.set(keyRef.current);
       setKeyDialog(false);
       await refresh();
       setPanelOpen(true);
@@ -327,7 +348,6 @@ export default function Debate() {
           votes={snap.votes}
         >
           <p className={s.note}>Mulțumim tuturor pentru participare!</p>
-          <p className={s.footer}>IPLT „Gheorghe Asachi” · Ungheni</p>
         </ResultCard>
       )}
 
@@ -336,6 +356,8 @@ export default function Debate() {
           <p className={s.note}>{problem ? "Se reîncearcă automat. Dacă problema continuă, anunță organizatorul." : "Se încarcă dezbaterea…"}</p>
         </div>
       )}
+
+      <Footer />
 
       {toast && (
         <div className={s.toast} role="status" aria-live="polite">
@@ -387,6 +409,20 @@ export default function Debate() {
         </div>
       )}
     </main>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className={s.footer}>
+      <span>IPLT „Gheorghe Asachi” · Ungheni</span>
+      <span>
+        Elaborat de{" "}
+        <a className={s.credit} href="https://racustefan.com" target="_blank" rel="noopener noreferrer">
+          Racu Ștefan
+        </a>
+      </span>
+    </footer>
   );
 }
 
@@ -443,7 +479,6 @@ function VoteView({
         </div>
         <p className={s.note}>{note}</p>
       </div>
-      <p className={s.footer}>IPLT „Gheorghe Asachi” · Ungheni</p>
     </section>
   );
 }
