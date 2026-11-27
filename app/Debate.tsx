@@ -30,7 +30,7 @@ function tally(votes: { pro: number; contra: number } | null) {
 
 export default function Debate() {
   const [sync, setSync] = useState<Sync | null>(null);
-  const [offline, setOffline] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const [panelOpen, setPanelOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -73,9 +73,10 @@ export default function Debate() {
       }
       setNow(received);
       setSync({ snap: data, offset });
-      setOffline(false);
-    } catch {
-      setOffline(true);
+      setProblem(null);
+    } catch (error) {
+      // Eroare de rețea (fetch) vs. eroare raportată de server (ex. baza de date).
+      setProblem(error instanceof TypeError ? "Nu mă pot conecta la server" : (error as Error).message);
     }
   }, []);
 
@@ -126,7 +127,9 @@ export default function Debate() {
   // Când cronometrul local ajunge la zero, cere imediat rezultatul final de la server.
   const needsFinal = phase === "finished" && !snap?.votes;
   useEffect(() => {
-    if (needsFinal) refresh();
+    if (!needsFinal) return;
+    const id = setTimeout(refresh, 0);
+    return () => clearTimeout(id);
   }, [needsFinal, refresh]);
 
   /* --------------------------------- acțiuni --------------------------------- */
@@ -243,10 +246,10 @@ export default function Debate() {
   /* --------------------------------- randare --------------------------------- */
 
   const statusText = !snap
-    ? offline
-      ? "Nu mă pot conecta la server…"
+    ? problem
+      ? `${problem.replace(/\.$/, "")}…`
       : "Se conectează…"
-    : offline
+    : problem
       ? "Conexiune pierdută – se reîncearcă…"
       : phase === "ready"
         ? "Așteaptă pornirea cronometrului"
@@ -291,7 +294,7 @@ export default function Debate() {
       </header>
 
       <div className={s.status}>
-        <span className={`${s.dot} ${offline ? s.dotOffline : ""}`} />
+        <span className={`${s.dot} ${problem ? s.dotOffline : ""}`} />
         <span>{statusText}</span>
       </div>
 
@@ -330,7 +333,7 @@ export default function Debate() {
 
       {!snap && (
         <div className={s.card}>
-          <p className={s.note}>{offline ? "Verifică conexiunea la internet." : "Se încarcă dezbaterea…"}</p>
+          <p className={s.note}>{problem ? "Se reîncearcă automat. Dacă problema continuă, anunță organizatorul." : "Se încarcă dezbaterea…"}</p>
         </div>
       )}
 
