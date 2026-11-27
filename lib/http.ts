@@ -31,11 +31,10 @@ export function dbFailure(error: unknown): string {
   const text = `${(error as Error)?.name ?? ""} ${(error as Error)?.message ?? ""}`;
   let reason = "cauză necunoscută, vezi log-urile serverului";
   if (/DATABASE_URL/.test(text)) reason = "DATABASE_URL lipsește pe server";
-  else if (/auth|SCRAM|credential|P1000|P1013/i.test(text)) reason = "user/parolă MongoDB greșite";
-  else if (/Server selection|Can't reach|P1001|P1002|ReplicaSet|timed out|ENOTFOUND|ECONNREFUSED|ssl|tls/i.test(text))
+  else if (/Query Engine|query engine|could not locate/.test(text)) reason = "motorul Prisma lipsește de pe server";
+  else if (/Authentication failed|SCRAM|bad auth|P1000|P1013/i.test(text)) reason = "user/parolă MongoDB greșite";
+  else if (/Server selection|Can't reach|P1001|P1002|ReplicaSet|timed out|ENOTFOUND|ECONNREFUSED/i.test(text))
     reason = "Atlas nu permite conexiunea (Network Access / IP)";
-  else if (/query engine|binary|Prisma Client could not locate|rhel|libssl/i.test(text))
-    reason = "motorul Prisma lipsește de pe server";
   console.error("[db]", error);
   return reason;
 }

@@ -1,4 +1,4 @@
-import { PrismaClient, type Debate } from "@/generated/prisma/client";
+import { PrismaClient, type Debate } from "@prisma/client";
 import {
   applyAction,
   effectivePhase,

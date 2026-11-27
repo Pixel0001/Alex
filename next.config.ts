@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Motorul Prisma (fișier binar) trebuie inclus explicit în funcțiile serverless.
   outputFileTracingIncludes: {
-    "/api/**": ["./generated/prisma/**"],
+    "/api/**": ["./node_modules/.prisma/client/**", "./node_modules/@prisma/client/**"],
   },
 };
 
