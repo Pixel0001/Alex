@@ -25,7 +25,6 @@
 .contra .teamHead { background-color: var(--gray); }
 .teamRow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .teamName { color: var(--navy); font-size: 1.375rem; font-weight: 800; letter-spacing: .08em; }
-.teamTitle { margin-top: 0.5rem; color: var(--blue); font-size: 1rem; font-weight: 700; }
 .teamTag { padding: 0.3125rem 0.5rem; border: 1px solid var(--line); border-radius: 1rem; background-color: var(--white); color: var(--blue); font-size: 0.5625rem; font-weight: 700; white-space: nowrap; }
 .names { min-height: 4.375rem; display: grid; align-content: start; gap: 0.5rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }
 .names li { min-height: 1.0625rem; color: var(--muted); font-size: 0.75rem; }
@@ -144,6 +143,6 @@
 }
 
 /* Telefoane cu două coloane înguste: eticheta trece sub numele echipei, să nu fie tăiată. */
-@media (min-width: 371px) and (max-width: 480px) {
+@media (min-width: 371px) and (max-width: 620px) {
   .teamRow { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
 }

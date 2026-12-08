@@ -46,7 +46,7 @@ function tally(votes: { pro: number; contra: number } | null) {
   const total = votes.pro + votes.contra;
   if (!total) return { ...votes, total, leader: null, percentage: 0 };
   if (votes.pro === votes.contra) return { ...votes, total, leader: "Egalitate", percentage: 50 };
-  const leader = votes.pro > votes.contra ? "PRO" : "CONTRA";
+  const leader = votes.pro > votes.contra ? TEAM_NAMES.pro : TEAM_NAMES.contra;
   return { ...votes, total, leader, percentage: Math.round((Math.max(votes.pro, votes.contra) / total) * 100) };
 }
 
@@ -491,22 +491,20 @@ function VoteView({
         </div>
         <div className={s.teams}>
           <TeamCard
-            name="PRO"
-            teamTitle={TEAM_NAMES.pro}
+            name={TEAM_NAMES.pro}
             tag="Pentru moțiune"
             people={PARTICIPANTS.pro}
-            buttonLabel="Votează PRO"
+            buttonLabel={`Votează ${TEAM_NAMES.pro}`}
             disabled={!canVote}
             chosen={voted === "pro"}
             onClick={() => onVote("pro")}
           />
           <TeamCard
             contra
-            name="CONTRA"
-            teamTitle={TEAM_NAMES.contra}
+            name={TEAM_NAMES.contra}
             tag="Împotriva moțiunii"
             people={PARTICIPANTS.contra}
-            buttonLabel="Votează CONTRA"
+            buttonLabel={`Votează ${TEAM_NAMES.contra}`}
             disabled={!canVote}
             chosen={voted === "contra"}
             onClick={() => onVote("contra")}
@@ -520,7 +518,6 @@ function VoteView({
 
 function TeamCard(props: {
   name: string;
-  teamTitle: string;
   tag: string;
   people: string[];
   buttonLabel: string;
@@ -536,7 +533,6 @@ function TeamCard(props: {
           <div className={s.teamName}>{props.name}</div>
           <div className={s.teamTag}>{props.tag}</div>
         </div>
-        <div className={s.teamTitle}>„{props.teamTitle}”</div>
         <ul className={s.names}>
           {props.people.map((person, i) => (
             <li key={i}>{person.trim() || `Loc pentru participantul ${i + 1}`}</li>
@@ -590,7 +586,7 @@ function ResultCard({
             <svg viewBox="0 0 200 200" role="img" aria-label="Cerc procentual">
               <circle className={s.ringTrack} cx="100" cy="100" r="75" />
               <circle
-                className={`${s.ringValue} ${t.leader === "CONTRA" ? s.ringValueContra : ""}`}
+                className={`${s.ringValue} ${t.leader === TEAM_NAMES.contra ? s.ringValueContra : ""}`}
                 cx="100"
                 cy="100"
                 r="75"
@@ -604,11 +600,11 @@ function ResultCard({
           </div>
           <div className={s.counts}>
             <div className={s.countRow}>
-              <span className={s.countLabel}>PRO · „{TEAM_NAMES.pro}”</span>
+              <span className={s.countLabel}>{TEAM_NAMES.pro}</span>
               <span className={s.countNumber}>{t.pro}</span>
             </div>
             <div className={s.countRow}>
-              <span className={s.countLabel}>CONTRA · „{TEAM_NAMES.contra}”</span>
+              <span className={s.countLabel}>{TEAM_NAMES.contra}</span>
               <span className={s.countNumber}>{t.contra}</span>
             </div>
             <div className={s.total}>Total voturi: {t.total}</div>
