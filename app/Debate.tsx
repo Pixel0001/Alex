@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { AdminAction, Phase, Role, Snapshot, Team } from "@/lib/debate";
-import { HOLD_SECONDS, MOTION, PARTICIPANTS } from "./config";
+import { HOLD_SECONDS, MOTION, PARTICIPANTS, TEAM_NAMES } from "./config";
 import s from "./debate.module.css";
 
 const POLL_MS = 1500;
@@ -492,6 +492,7 @@ function VoteView({
         <div className={s.teams}>
           <TeamCard
             name="PRO"
+            teamTitle={TEAM_NAMES.pro}
             tag="Pentru moțiune"
             people={PARTICIPANTS.pro}
             buttonLabel="Votează PRO"
@@ -502,6 +503,7 @@ function VoteView({
           <TeamCard
             contra
             name="CONTRA"
+            teamTitle={TEAM_NAMES.contra}
             tag="Împotriva moțiunii"
             people={PARTICIPANTS.contra}
             buttonLabel="Votează CONTRA"
@@ -518,6 +520,7 @@ function VoteView({
 
 function TeamCard(props: {
   name: string;
+  teamTitle: string;
   tag: string;
   people: string[];
   buttonLabel: string;
@@ -533,6 +536,7 @@ function TeamCard(props: {
           <div className={s.teamName}>{props.name}</div>
           <div className={s.teamTag}>{props.tag}</div>
         </div>
+        <div className={s.teamTitle}>„{props.teamTitle}”</div>
         <ul className={s.names}>
           {props.people.map((person, i) => (
             <li key={i}>{person.trim() || `Loc pentru participantul ${i + 1}`}</li>
@@ -600,11 +604,11 @@ function ResultCard({
           </div>
           <div className={s.counts}>
             <div className={s.countRow}>
-              <span className={s.countLabel}>PRO</span>
+              <span className={s.countLabel}>PRO · „{TEAM_NAMES.pro}”</span>
               <span className={s.countNumber}>{t.pro}</span>
             </div>
             <div className={s.countRow}>
-              <span className={s.countLabel}>CONTRA</span>
+              <span className={s.countLabel}>CONTRA · „{TEAM_NAMES.contra}”</span>
               <span className={s.countNumber}>{t.contra}</span>
             </div>
             <div className={s.total}>Total voturi: {t.total}</div>
